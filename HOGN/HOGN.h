@@ -113,4 +113,10 @@ struct actionRecord {
 
 // Public façade — implemented in Toast.cpp. Declared here because almost
 // every module calls it.
+// Start the toast thread and warm it up in the background. Call once at
+// startup, after GDI+ is initialised, so the first toast shows without delay.
+void InitToast();
 void ShowToastMessage(const std::string& message);
+// Toast for launching a PATH / PATH_A target: the target's own icon, its name
+// in large type and where it lives underneath. Pass the expanded target.
+void ShowOpenToast(const std::string& target, bool asAdmin = false);

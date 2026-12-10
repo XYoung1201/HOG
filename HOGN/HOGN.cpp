@@ -40,6 +40,7 @@ int main() {
 	// GDI+ powers the toast renderer; init before anything that might toast.
 	Gdiplus::GdiplusStartupInput gdiplusStartupInput;
 	Gdiplus::GdiplusStartup(&g_gdiplusToken, &gdiplusStartupInput, NULL);
+	InitToast();
 
 	trayIconVisible = true;
 	listening = true;
