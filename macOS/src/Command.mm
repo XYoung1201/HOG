@@ -28,11 +28,6 @@ void writeText(std::string text) {
 namespace {
 
 // ---- helpers ----
-std::string TruncateForToast(const std::string& s, size_t maxLen = 40) {
-	if (s.size() <= maxLen) return s;
-	return s.substr(0, maxLen - 3) + "...";
-}
-
 std::string UrlEncode(const std::string& s) {
 	NSString* str = [NSString stringWithUTF8String:s.c_str()] ?: @"";
 	NSMutableCharacterSet* allowed = NSCharacterSet.URLQueryAllowedCharacterSet.mutableCopy;
@@ -235,15 +230,15 @@ void excuteTar(std::string* tar) {
 			runCommand(cmd);
 		}
 		else if (!set.empty() && listening) {
-			ShowToastMessage("Triggered: " + TruncateForToast(set));
+			ShowToastMessage("Triggered: " + set);
 			handleSet(set);
 		}
 		else if (!path.empty() && listening) {
-			ShowToastMessage("Opening: " + TruncateForToast(path));
+			ShowOpenToast(replaceEnvironmentVariables(path));
 			openTar(path);
 		}
 		else if (!path_A.empty() && listening) {
-			ShowToastMessage("Opening (admin): " + TruncateForToast(path_A));
+			ShowOpenToast(replaceEnvironmentVariables(path_A), true);
 			openTar(path_A, true);
 		}
 	}

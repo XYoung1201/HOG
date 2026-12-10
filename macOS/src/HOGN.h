@@ -84,4 +84,8 @@ struct actionRecord {
 };
 
 // Public façade — implemented in Toast.mm. Safe to call from any thread.
+//   ShowToastMessage - a one-line pill for status messages.
+//   ShowOpenToast    - a card for PATH / PATH_A targets: icon, name, location.
+//                      `target` is the PATH value with variables expanded.
 void ShowToastMessage(const std::string& message);
+void ShowOpenToast(const std::string& target, bool asAdmin = false);

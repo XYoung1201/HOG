@@ -117,21 +117,29 @@ void openTar(std::string target, bool asAdmin) {
 	}
 
 	// Bare application names, e.g. "PATH:Safari".
-	NSURL* app = [NSWorkspace.sharedWorkspace URLForApplicationWithBundleIdentifier:t];
-	for (NSString* dir in @[@"/Applications", @"/System/Applications",
-	                        @"/System/Applications/Utilities", [@"~/Applications" stringByExpandingTildeInPath]]) {
-		if (app) break;
-		NSString* candidate = [dir stringByAppendingPathComponent:[t stringByAppendingPathExtension:@"app"]];
-		if ([NSFileManager.defaultManager fileExistsAtPath:candidate])
-			app = [NSURL fileURLWithPath:candidate];
-	}
-	if (app) {
-		[NSWorkspace.sharedWorkspace openApplicationAtURL:app
+	std::string app = findApplication(expanded);
+	if (!app.empty()) {
+		[NSWorkspace.sharedWorkspace openApplicationAtURL:[NSURL fileURLWithPath:[NSString stringWithUTF8String:app.c_str()]]
 		                                    configuration:[NSWorkspaceOpenConfiguration configuration]
 		                                completionHandler:nil];
 		return;
 	}
 	ShowToastMessage("Not found: " + expanded);
+}
+
+std::string findApplication(const std::string& name) {
+	NSString* t = [NSString stringWithUTF8String:name.c_str()];
+	if (!t.length) return "";
+	NSURL* app = [NSWorkspace.sharedWorkspace URLForApplicationWithBundleIdentifier:t];
+	NSString* bundleName = [t stringByAppendingPathExtension:@"app"];
+	for (NSString* dir in @[@"/Applications", @"/System/Applications",
+	                        @"/System/Applications/Utilities", [@"~/Applications" stringByExpandingTildeInPath]]) {
+		if (app || !bundleName) break;
+		NSString* candidate = [dir stringByAppendingPathComponent:bundleName];
+		if ([NSFileManager.defaultManager fileExistsAtPath:candidate])
+			app = [NSURL fileURLWithPath:candidate];
+	}
+	return app.path ? std::string(app.path.UTF8String) : "";
 }
 
 void closeAllDirectories() {
