@@ -2,7 +2,7 @@
 // HOGN — macOS entry point.
 //
 // Module layout mirrors the Windows build (HOGN/HOGN.cpp):
-//   Toast.mm         : ShowToastMessage and the floating toast panel
+//   Toast.mm         : ShowToastMessage / ShowOpenToast and the toast panel
 //   ConfigFile.mm    : config file I/O and first-run setup
 //   ConfigWatcher.mm : auto-reload after the editor saves
 //   ConfigTrie.cpp   : parse + walk the hotkey trie (shared logic)
