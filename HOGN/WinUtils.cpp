@@ -1,4 +1,5 @@
 #include "WinUtils.h"
+#include "Globals.h"
 
 double getzoom() {
 	HWND hd = GetDesktopWindow();
