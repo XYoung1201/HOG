@@ -25,7 +25,7 @@ CXXFLAGS := $(ARCHS) -std=c++17 -O2 -Wall -Wno-unused-function -mmacosx-version-
 MMFLAGS  := $(CXXFLAGS) -fobjc-arc
 LDFLAGS  := $(ARCHS) -mmacosx-version-min=12.0 \
             -framework Cocoa -framework Carbon -framework ApplicationServices \
-            -framework UniformTypeIdentifiers
+            -framework QuartzCore -framework UniformTypeIdentifiers
 
 ICONS    := $(RES)/hands.png $(RES)/hand_gray.png $(RES)/HOGN.icns
 
