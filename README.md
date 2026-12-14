@@ -175,7 +175,7 @@ JFGH  PATH:https://github.com        // 用默认浏览器打开网址
 | 前缀 | 作用 | Windows | macOS |
 |---|---|---|---|
 | `TEXT:` | 输入一段文本 | 模拟按键逐字输入 | 经剪贴板粘贴后恢复原剪贴板，支持中文、emoji，开着拼音输入法也能用 |
-| `PATH:` | 打开目标 | `ShellExecute`：文件、文件夹、程序、网址、`SHELL:RecycleBinFolder` 等；展开 `%VAR%` | 文件、文件夹、`.app`、应用名（如 `PATH:Safari`）、网址；展开 `~`、`$VAR`、`%VAR%`；`.sh` / `.command` 脚本在「终端」中运行 |
+| `PATH:` | 打开目标 | `ShellExecute`：文件、文件夹、程序、网址、`SHELL:RecycleBinFolder` 等；展开 `%VAR%` | 文件、文件夹、`.app`、应用名（如 `PATH:Safari`）、网址；系统自带应用位于 `/System/Applications`（如 `/System/Applications/Mail.app`），写成 `/Applications/Mail.app` 也会按名称找到；展开 `~`、`$VAR`、`%VAR%`；`.sh` / `.command` 脚本在「终端」中运行 |
 | `PATH_A:` | 以管理员身份打开 | `runas`，弹出 UAC | 输入密码后通过 `do shell script … with administrator privileges` 运行 |
 | `CMD:` | 执行内置命令 | 见下表 | 见下表 |
 | `SET:` | 切换设置 | `SET:TRAYICONENABLE:ON` / `OFF` 显示或隐藏图标 | 同左 |
