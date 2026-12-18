@@ -175,7 +175,7 @@ JFGH  PATH:https://github.com        // open a URL in the default browser
 | Prefix | Effect | Windows | macOS |
 |---|---|---|---|
 | `TEXT:` | Insert text | Simulated keystrokes | Pasted via the clipboard, which is then restored; supports CJK and emoji and works with input methods such as Pinyin |
-| `PATH:` | Open a target | `ShellExecute`: files, folders, programs, URLs, `SHELL:RecycleBinFolder`…; expands `%VAR%` | Files, folders, `.app` bundles, app names (`PATH:Safari`), URLs; expands `~`, `$VAR`, `%VAR%`; `.sh` / `.command` scripts run in Terminal |
+| `PATH:` | Open a target | `ShellExecute`: files, folders, programs, URLs, `SHELL:RecycleBinFolder`…; expands `%VAR%` | Files, folders, `.app` bundles, app names (`PATH:Safari`), URLs; Apple's own apps live in `/System/Applications` (e.g. `/System/Applications/Mail.app`), and a missing `/Applications/Mail.app` is looked up by name; expands `~`, `$VAR`, `%VAR%`; `.sh` / `.command` scripts run in Terminal |
 | `PATH_A:` | Open as administrator | `runas` verb (UAC prompt) | Asks for your password, runs via `do shell script … with administrator privileges` |
 | `CMD:` | Run a built-in command | See below | See below |
 | `SET:` | Toggle a setting | `SET:TRAYICONENABLE:ON` / `OFF` shows or hides the icon | Same |

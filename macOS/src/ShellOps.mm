@@ -130,6 +130,15 @@ void openTar(std::string target, bool asAdmin) {
 std::string findApplication(const std::string& name) {
 	NSString* t = [NSString stringWithUTF8String:name.c_str()];
 	if (!t.length) return "";
+	// A full path to an app that isn't there, e.g. "/Applications/Mail.app":
+	// Apple's own apps live in /System/Applications since Catalina, so look
+	// the bundle up by name in the usual application folders instead.
+	if ([t containsString:@"/"]) {
+		if ([t hasSuffix:@"/"]) t = [t substringToIndex:t.length - 1];
+		if ([t.pathExtension caseInsensitiveCompare:@"app"] != NSOrderedSame) return "";
+		t = t.lastPathComponent.stringByDeletingPathExtension;
+		if (!t.length) return "";
+	}
 	NSURL* app = [NSWorkspace.sharedWorkspace URLForApplicationWithBundleIdentifier:t];
 	NSString* bundleName = [t stringByAppendingPathExtension:@"app"];
 	for (NSString* dir in @[@"/Applications", @"/System/Applications",
