@@ -2,7 +2,7 @@
 #include "Globals.h"
 #include "Clipboard.h"    // TouchBackspace
 #include "ConfigTrie.h"   // mark/o/getNextLetter/...
-#include "Macro.h"        // recordKeyboard/recordClick/recordMove
+#include "Macro.h"        // recordKeyboard/recordClick/recordMove/recordScroll
 #include "Command.h"      // excuteTar
 #import <Cocoa/Cocoa.h>
 #import <Carbon/Carbon.h>
@@ -162,10 +162,27 @@ CGEventRef TapCallback(CGEventTapProxy, CGEventType type, CGEventRef event, void
 			recordModifiers(keyCode, flags);
 		break;
 	}
-	case kCGEventLeftMouseDown:  if (canRecord) recordClick(0, 0); break;
-	case kCGEventLeftMouseUp:    if (canRecord) recordClick(0, 1); break;
-	case kCGEventRightMouseDown: if (canRecord) recordClick(1, 0); break;
-	case kCGEventRightMouseUp:   if (canRecord) recordClick(1, 1); break;
+	case kCGEventLeftMouseDown:
+	case kCGEventLeftMouseUp:
+	case kCGEventRightMouseDown:
+	case kCGEventRightMouseUp:
+		if (canRecord) {
+			bool left = type == kCGEventLeftMouseDown || type == kCGEventLeftMouseUp;
+			bool down = type == kCGEventLeftMouseDown || type == kCGEventRightMouseDown;
+			CGPoint p = CGEventGetLocation(event);
+			int clicks = (int)CGEventGetIntegerValueField(event, kCGMouseEventClickState);
+			recordClick(left ? 0 : 1, down ? 0 : 1, (int)p.x, (int)p.y, clicks);
+		}
+		break;
+	case kCGEventScrollWheel:
+		if (canRecord) {
+			// Trackpads and Magic Mouse scroll in pixels; a wheel mouse in lines.
+			bool pixels = CGEventGetIntegerValueField(event, kCGScrollWheelEventIsContinuous) != 0;
+			int dy = (int)CGEventGetIntegerValueField(event, pixels ? kCGScrollWheelEventPointDeltaAxis1 : kCGScrollWheelEventDeltaAxis1);
+			int dx = (int)CGEventGetIntegerValueField(event, pixels ? kCGScrollWheelEventPointDeltaAxis2 : kCGScrollWheelEventDeltaAxis2);
+			recordScroll(dy, dx, pixels);
+		}
+		break;
 	case kCGEventMouseMoved:
 	case kCGEventLeftMouseDragged:
 	case kCGEventRightMouseDragged:
@@ -188,7 +205,8 @@ bool installEventTap() {
 		| CGEventMaskBit(kCGEventLeftMouseDown) | CGEventMaskBit(kCGEventLeftMouseUp)
 		| CGEventMaskBit(kCGEventRightMouseDown) | CGEventMaskBit(kCGEventRightMouseUp)
 		| CGEventMaskBit(kCGEventMouseMoved)
-		| CGEventMaskBit(kCGEventLeftMouseDragged) | CGEventMaskBit(kCGEventRightMouseDragged);
+		| CGEventMaskBit(kCGEventLeftMouseDragged) | CGEventMaskBit(kCGEventRightMouseDragged)
+		| CGEventMaskBit(kCGEventScrollWheel);
 
 	g_tap = CGEventTapCreate(kCGSessionEventTap, kCGHeadInsertEventTap,
 		kCGEventTapOptionListenOnly, mask, TapCallback, nullptr);

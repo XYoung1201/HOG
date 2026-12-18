@@ -30,6 +30,7 @@
 #include <atomic>
 #include <regex>
 #include <cstdlib>
+#include <cstdint>
 
 // --- third party ---
 #include "../../HOGN/qrcodegen.hpp"
@@ -74,13 +75,22 @@ typedef struct letter {
 
 // One recorded input event during macro capture.
 //   action == 0 -> mouse click,  value1 = state (0 down / 1 up), value2 = button (0 left / 1 right)
+//                                x, y = location, extra = click count (2 = double click)
 //   action == 1 -> keyboard,     value1 = state,                value2 = macOS key code
 //   action == 2 -> mouse move,   value1 = x,                    value2 = y
 //   action == 3 -> modifiers,    value1 = CGEventFlags (low 32 bits), value2 = macOS key code
+//   action == 4 -> scroll,       value1 = vertical delta,       value2 = horizontal delta
+//                                extra = 1 for pixel deltas (trackpad), 0 for line deltas (wheel)
+// delay_ms is the time since the previous record, so playback keeps the
+// rhythm the macro was recorded with.
 struct actionRecord {
-	int action;
-	int value1;
-	int value2;
+	int action = 0;
+	int value1 = 0;
+	int value2 = 0;
+	int x = 0;
+	int y = 0;
+	int extra = 0;
+	uint32_t delay_ms = 0;
 };
 
 // Public façade — implemented in Toast.mm. Safe to call from any thread.

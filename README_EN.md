@@ -215,7 +215,7 @@ A complete example config (Windows paths) is in [`HOG.example.conf`](HOG.example
    JFMP CMD:ACTION     // replay
    ```
 
-2. Trigger `JFMR` and use the keyboard and mouse normally. The macOS version also records ⌘ ⌥ ⇧ modifiers and drags.
+2. Trigger `JFMR` and use the keyboard and mouse normally. The macOS version also records ⌘ ⌥ ⇧ modifiers, drags, scrolling and double clicks, and plays them back with the recorded timing, so the cursor follows the same path at the same speed.
 3. Trigger `JFMR` again; the letters of the stop hotkey are trimmed from the recording.
 4. To repeat, put a number such as `5` on the clipboard, then trigger `JFMP`.
 
