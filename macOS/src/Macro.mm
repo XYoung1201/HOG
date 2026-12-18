@@ -21,12 +21,24 @@ namespace {
 using Clock = std::chrono::steady_clock;
 Clock::time_point g_lastRecordTime;
 
+bool g_ignoreSamePoint = false;
+// Where the recorded input last put the cursor (moves and clicks).
+bool g_hasLastPoint = false;
+int g_lastX = 0, g_lastY = 0;
+
+void notePoint(int x, int y) {
+	g_hasLastPoint = true;
+	g_lastX = x;
+	g_lastY = y;
+}
+
 // Appends `record`, stamping it with the gap since the previous record.
 // Caller holds actions_mutex.
 void pushRecord(actionRecord record) {
 	Clock::time_point now = Clock::now();
 	if (actions.empty()) {
 		record.delay_ms = 0;
+		g_hasLastPoint = false;
 	} else {
 		auto gap = std::chrono::duration_cast<std::chrono::milliseconds>(now - g_lastRecordTime).count();
 		record.delay_ms = gap < 0 ? 0 : (uint32_t)gap;
@@ -36,6 +48,11 @@ void pushRecord(actionRecord record) {
 }
 
 } // anonymous namespace
+
+void setRecordIgnoreSamePoint(bool on) {
+	std::lock_guard<std::mutex> lk(actions_mutex);
+	g_ignoreSamePoint = on;
+}
 
 void recordClick(int button, int state, int x, int y, int clickCount) {
 	actionRecord record;
@@ -47,6 +64,7 @@ void recordClick(int button, int state, int x, int y, int clickCount) {
 	record.extra = clickCount < 1 ? 1 : clickCount;
 	std::lock_guard<std::mutex> lk(actions_mutex);
 	pushRecord(record);
+	notePoint(x, y);
 }
 
 void recordKeyboard(int keyCode, int state) {
@@ -75,7 +93,14 @@ void recordMove(int x, int y) {
 	record.value1 = x;
 	record.value2 = y;
 	std::lock_guard<std::mutex> lk(actions_mutex);
+	// Sub-pixel motion and pointer jitter report the same whole-pixel point
+	// over and over; with IGNORE:ON only the first of them is kept. The
+	// skipped time is not lost: the next record's delay still counts from
+	// the last record kept.
+	if (g_ignoreSamePoint && !actions.empty() && g_hasLastPoint && g_lastX == x && g_lastY == y)
+		return;
 	pushRecord(record);
+	notePoint(x, y);
 }
 
 void recordScroll(int deltaY, int deltaX, bool pixels) {
@@ -203,7 +228,7 @@ bool waitUntil(Clock::time_point& deadline) {
 	}
 }
 
-void PlaybackThreadProc(int repeat_num) {
+void PlaybackThreadProc(int repeat_num, double speed) {
 	@autoreleasepool {
 	// Run at interactive priority and keep App Nap from coalescing our
 	// timers while HOG sits in the background; either one turns a smooth
@@ -227,7 +252,8 @@ void PlaybackThreadProc(int repeat_num) {
 		for (size_t i = 0; i < snapshot.size(); i++) {
 			const actionRecord& record = snapshot[i];
 			if (i > 0)
-				deadline += std::chrono::milliseconds(record.delay_ms);
+				deadline += std::chrono::duration_cast<Clock::duration>(
+					std::chrono::duration<double, std::milli>(record.delay_ms / speed));
 			if (!waitUntil(deadline)) break;
 
 			switch (record.action) {
@@ -269,7 +295,7 @@ void PlaybackThreadProc(int repeat_num) {
 
 } // anonymous namespace
 
-bool StartMacroPlayback(int repeatCount) {
+bool StartMacroPlayback(int repeatCount, double speed) {
 	if (action_listening) {
 		ShowToastMessage("Cannot play macro while recording");
 		return false;
@@ -286,10 +312,18 @@ bool StartMacroPlayback(int repeatCount) {
 		}
 	}
 	if (repeatCount < 1) repeatCount = 1;
+	if (!(speed > 0)) speed = 1.0;
 
 	action_doing = true;
 	action_paused = false;
-	ShowToastMessage("Macro playback started");
-	std::thread(PlaybackThreadProc, repeatCount).detach();
+	std::string msg = "Macro playback started";
+	if (repeatCount > 1) msg += " · " + std::to_string(repeatCount) + " times";
+	if (speed != 1.0) {
+		char buf[32];
+		snprintf(buf, sizeof buf, " · %gx", speed);
+		msg += buf;
+	}
+	ShowToastMessage(msg);
+	std::thread(PlaybackThreadProc, repeatCount, speed).detach();
 	return true;
 }

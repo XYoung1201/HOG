@@ -82,7 +82,13 @@ void replayMouseMove(int x, int y) {
 
 namespace {
 
-void PlaybackThreadProc(int repeat_num) {
+// Waits `ms` divided by the playback speed (SPEED: on the ACTION line).
+void SleepScaled(DWORD ms, double speed) {
+	DWORD scaled = (DWORD)(ms / speed + 0.5);
+	Sleep(scaled > 0 ? scaled : 1);
+}
+
+void PlaybackThreadProc(int repeat_num, double speed) {
 	std::vector<actionRecord> snapshot;
 	{
 		std::lock_guard<std::mutex> lk(actions_mutex);
@@ -98,19 +104,19 @@ void PlaybackThreadProc(int repeat_num) {
 
 			switch (record.action) {
 			case 0:
-				Sleep(last_action_num != 0 ? 300 : 100);
+				SleepScaled(last_action_num != 0 ? 300 : 100, speed);
 				if (!action_doing.load()) break;
 				replayMouseClick(record.value2, record.value1);
 				last_action_num = 0;
 				break;
 			case 1:
-				Sleep(last_action_num != 1 ? 300 : 100);
+				SleepScaled(last_action_num != 1 ? 300 : 100, speed);
 				if (!action_doing.load()) break;
 				replayKeyboardAction(record.value2, record.value1);
 				last_action_num = 1;
 				break;
 			case 2:
-				Sleep(10);
+				SleepScaled(10, speed);
 				if (!action_doing.load()) break;
 				replayMouseMove(record.value1, record.value2);
 				last_action_num = 2;
@@ -126,7 +132,7 @@ void PlaybackThreadProc(int repeat_num) {
 
 } // anonymous namespace
 
-bool StartMacroPlayback(int repeatCount) {
+bool StartMacroPlayback(int repeatCount, double speed) {
 	if (action_listening) {
 		ShowToastMessage("Cannot play macro while recording");
 		return false;
@@ -143,10 +149,11 @@ bool StartMacroPlayback(int repeatCount) {
 		}
 	}
 	if (repeatCount < 1) repeatCount = 1;
+	if (!(speed > 0)) speed = 1.0;
 
 	action_doing = true;
 	action_paused = false;
 	ShowToastMessage("Macro playback started");
-	std::thread(PlaybackThreadProc, repeatCount).detach();
+	std::thread(PlaybackThreadProc, repeatCount, speed).detach();
 	return true;
 }

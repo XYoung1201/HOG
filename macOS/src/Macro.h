@@ -25,6 +25,11 @@ void recordModifiers(int keyCode, uint64_t flags);
 void recordMove(int x, int y);
 void recordScroll(int deltaY, int deltaX, bool pixels);
 
-// Launch the playback thread. Returns false if playback couldn't be started
+// When on, a mouse sample at the point already recorded is dropped (the time
+// carries over to the next record). Set when a recording starts.
+void setRecordIgnoreSamePoint(bool on);
+
+// Launch the playback thread: play the macro `repeatCount` times, `speed`
+// times as fast as recorded. Returns false if playback couldn't be started
 // (already running, nothing to play, currently recording).
-bool StartMacroPlayback(int repeatCount);
+bool StartMacroPlayback(int repeatCount, double speed = 1.0);

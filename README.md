@@ -51,7 +51,7 @@ HOG 是一个常驻后台的轻量工具，提供 Windows 与 macOS 两个原生
     <td><b>在当前文件夹打开终端</b> · <code>JFOCMD</code><br>终端直接定位到最前面的访达窗口所在目录（仅 macOS）<br><img src="docs/gif/09-terminal.gif" alt="在当前目录打开终端"></td>
   </tr>
   <tr>
-    <td colspan="2"><b>键鼠宏录制与回放</b> · <code>****</code> / <code>++++</code><br>连按 4 次左 ⌘ 开始 / 结束录制，剪贴板放入次数后连按 4 次右 ⌘ 回放（动图已加速 1.5 倍）<br><img src="docs/gif/05-macro.gif" alt="键鼠宏录制与回放" width="60%"></td>
+    <td colspan="2"><b>键鼠宏录制与回放</b> · <code>****</code> / <code>++++</code><br>连按 4 次左 ⌘ 开始 / 结束录制，连按 4 次右 ⌘ 回放（动图已加速 1.5 倍）<br><img src="docs/gif/05-macro.gif" alt="键鼠宏录制与回放" width="60%"></td>
   </tr>
 </table>
 
@@ -77,7 +77,7 @@ HOG 是一个常驻后台的轻量工具，提供 Windows 与 macOS 两个原生
 | 字母序列热键 | 用 `JF…` 这类日常不会连续敲出的字母组合触发动作，可加左右修饰键前缀 | 不占用组合键，记忆成本低，和任何软件都不冲突 |
 | 多种动作 | 输入文本、执行内置命令、打开文件 / 文件夹 / 程序 / 网址、以管理员身份运行、切换设置 | 一个入口覆盖日常的大部分重复操作 |
 | 自动清理触发字母 | 热键触发后自动退格删除刚刚敲下的字母，开着中文输入法也能删干净 | 在任何输入框里使用都不留痕迹 |
-| 键鼠宏 | 录制键盘、点击、移动与拖拽，按剪贴板里的数字重复回放，`P` 暂停、`Q` 停止 | 把机械的重复操作交给程序 |
+| 键鼠宏 | 录制键盘、点击、移动与拖拽，可在配置里设回放次数和倍速，`P` 暂停、`Q` 停止 | 把机械的重复操作交给程序 |
 | 剪贴板工具 | 剪贴板文字生成二维码、整理从 PDF 复制的断行文本、用剪贴板内容搜索 Google | 手机扫码传文字、粘贴论文段落更顺手 |
 | 系统控制 | 切换静音、20 秒后关机 / 重启并可取消、关闭所有资源管理器 / Finder 窗口 | 不用找设置面板 |
 | 配置热重载 | 打开配置编辑后，保存即自动重新加载 | 改完立即生效，不必重启程序 |
@@ -91,7 +91,7 @@ HOG 是一个常驻后台的轻量工具，提供 Windows 与 macOS 两个原生
 | 常用程序、文件夹、网站来回切换 | 用 `PATH:` 把它们挂到好记的字母序列上 |
 | 读论文时复制 PDF 段落 | 复制后触发 `CMD:COPYPDFTEXT`，再粘贴就是连贯的段落 |
 | 手机和电脑之间传一段文字或链接 | 复制后触发 `CMD:QRCODE`，用手机扫码 |
-| 重复的点击 / 填表操作 | `CMD:RECORD` 录一遍，剪贴板放入次数，`CMD:ACTION` 回放 |
+| 重复的点击 / 填表操作 | `CMD:RECORD` 录一遍，`CMD:ACTION TIMES:10` 回放 10 次 |
 
 ## 与同类工具对比
 
@@ -200,8 +200,8 @@ JFGH  PATH:https://github.com        // 用默认浏览器打开网址
 | `GOOGLESEARCH` | 用 Google 搜索剪贴板内容 | 同 Windows |
 | `COPYPDFTEXT` | 整理从 PDF 复制的文本（合并断行、保留句末换行、压缩空格） | 同 Windows |
 | `OPENCMDINCURRENTPATH` | 在当前目录打开命令行 | Windows 版暂未实现；macOS 在最前 Finder 窗口所在目录打开「终端」 |
-| `RECORD` | 开始 / 停止录制键鼠宏 | 同 Windows |
-| `ACTION` | 回放宏，剪贴板中的数字为重复次数（非数字则为 1） | 同 Windows |
+| `RECORD` | 开始 / 停止录制键鼠宏，可加 `IGNORE:ON`（见[宏的录制与回放](#宏的录制与回放)） | 同 Windows |
+| `ACTION` | 回放宏，可加 `TIMES:<次数>`、`SPEED:<倍速>`，默认都为 1 | 同 Windows |
 | `ACTIONSTOP` / `ACTIONPAUSE` / `ACTIONRESUME` / `ACTIONPAUSETOGGLE` | 停止 / 暂停 / 继续 / 切换暂停 | 同 Windows |
 
 完整的配置示例见 [`HOG.example.conf`](HOG.example.conf)（Windows 路径）。macOS 版首次运行生成的默认配置已经换成了 Mac 上的路径。
@@ -211,13 +211,31 @@ JFGH  PATH:https://github.com        // 用默认浏览器打开网址
 1. 在配置中绑定两个热键：
 
    ```text
-   JFMR CMD:RECORD     // 第一次触发开始录制，再次触发停止
-   JFMP CMD:ACTION     // 回放
+   JFMR CMD:RECORD
+   JFMP CMD:ACTION
    ```
+
+   第一次触发 `JFMR` 开始录制，再次触发停止；触发 `JFMP` 回放。
 
 2. 触发 `JFMR` 开始录制，正常操作键盘和鼠标。macOS 版还会记录 ⌘ ⌥ ⇧ 等修饰键、拖拽、滚动和双击，并按录制时的节奏回放，鼠标轨迹和速度与录制时一致。
 3. 再次触发 `JFMR` 停止，用于停止录制的那几个字母会被自动去掉。
-4. 如需重复，在剪贴板里放一个数字（例如 `5`），再触发 `JFMP`。
+4. 触发 `JFMP` 回放。
+
+在命令后面可以加参数，用空格分开，不区分大小写，不写就用默认值：
+
+| 参数 | 写在 | 作用 | 默认 |
+|---|---|---|---|
+| `IGNORE:ON` / `IGNORE:OFF` | `CMD:RECORD` 后 | 忽略相同位点：鼠标停在同一点时只记一条，不重复记录 | `OFF` |
+| `TIMES:<次数>` | `CMD:ACTION` 后 | 回放次数 | `1` |
+| `SPEED:<倍速>` | `CMD:ACTION` 后 | 回放速率倍数，`2` 为两倍速，`0.5` 为半速（0.1–100） | `1` |
+
+```text
+JFMR CMD:RECORD IGNORE:ON
+JFMP CMD:ACTION TIMES:5 SPEED:2      // 两倍速回放 5 次
+JFMO CMD:ACTION                      // 原速回放 1 次
+```
+
+回放次数不再从剪贴板读取。Windows 版录制时本来就会把连续的鼠标移动合并成一条，所以 `IGNORE` 在 Windows 上不起作用；`SPEED` 按倍数缩短回放的等待时间。
 
 回放在独立线程中进行。回放期间按实体键 `P` 暂停 / 继续，按 `Q` 停止；HOG 自己发出的按键会被过滤，宏不会把自己停掉。录制时不能回放，回放时也不能录制。
 

@@ -27,4 +27,4 @@ void replayMouseMove(int x, int y);
 
 // Launch the playback thread. Returns false if playback couldn't be started
 // (already running, nothing to play, currently recording).
-bool StartMacroPlayback(int repeatCount);
+bool StartMacroPlayback(int repeatCount, double speed = 1.0);
