@@ -4,9 +4,11 @@
 // ============================================================================
 // Macro recording + playback.
 //
-// Recording is driven by the event tap (Hooks.mm). Playback runs on a
-// detached thread spawned by StartMacroPlayback() so the tap stays
-// responsive to pause/stop hotkeys across multi-round repeats.
+// Recording is driven by the event tap (Hooks.mm). Every event is kept,
+// mouse moves included, together with the time since the previous one.
+// Playback runs on a detached thread spawned by StartMacroPlayback() and
+// replays the events on the recorded schedule, so the cursor follows the
+// same path at the same speed instead of jumping between clicks.
 //
 // State lives in Globals.h:
 //   - actions             : recorded event buffer (guarded by actions_mutex)
@@ -15,11 +17,13 @@
 //   - action_paused       : playback is paused
 // ============================================================================
 
-// Recording sinks – called from the event tap.
-void recordClick(int button, int state);
+// Recording sinks – called from the event tap. Each record is stamped with
+// the time since the previous one so playback can reproduce the timing.
+void recordClick(int button, int state, int x, int y, int clickCount);
 void recordKeyboard(int keyCode, int state);
 void recordModifiers(int keyCode, uint64_t flags);
 void recordMove(int x, int y);
+void recordScroll(int deltaY, int deltaX, bool pixels);
 
 // Launch the playback thread. Returns false if playback couldn't be started
 // (already running, nothing to play, currently recording).
