@@ -277,6 +277,7 @@
     <ClInclude Include="HOGN.h" />
     <ClInclude Include="Hooks.h" />
     <ClInclude Include="Macro.h" />
+    <ClInclude Include="MacroOptions.h" />
     <ClInclude Include="QrCodeWindow.h" />
     <ClInclude Include="ShellOps.h" />
     <ClInclude Include="SoundControl.h" />

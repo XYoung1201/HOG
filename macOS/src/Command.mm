@@ -10,6 +10,7 @@
 #include "ConfigTrie.h"
 #include "Macro.h"
 #include "Tray.h"
+#include "../../HOGN/MacroOptions.h"
 #import <Cocoa/Cocoa.h>
 #import <Carbon/Carbon.h>
 
@@ -26,6 +27,21 @@ void writeText(std::string text) {
 }
 
 namespace {
+
+// Option tokens written after the command name in the config, e.g. the
+// "SPEED:2 TIMES:5" of "CMD:ACTION SPEED:2 TIMES:5". Set by runCommand just
+// before the handler runs; handlers run on the main thread.
+std::vector<std::string> g_cmdOptions;
+
+// Reads g_cmdOptions as macro options, reporting any it doesn't understand.
+MacroOptions currentMacroOptions() {
+	MacroOptions opts;
+	std::vector<std::string> rejected;
+	ParseMacroOptions(g_cmdOptions, opts, rejected);
+	for (const std::string& r : rejected)
+		ShowToastMessage("Unknown macro option: " + r);
+	return opts;
+}
 
 // ---- helpers ----
 std::string UrlEncode(const std::string& s) {
@@ -106,6 +122,9 @@ void cmd_record() {
 	}
 	action_listening = !action_listening;
 	if (action_listening) {
+		// IGNORE:ON on the RECORD line: time the cursor sits still on one
+		// point isn't kept, and repeated samples there are dropped.
+		setRecordIgnoreSamePoint(currentMacroOptions().ignoreSamePoint);
 		{
 			std::lock_guard<std::mutex> lk(actions_mutex);
 			actions.clear();
@@ -124,8 +143,11 @@ void cmd_record() {
 	}
 }
 
+// Repeat count and speed come from the ACTION line (TIMES:, SPEED:), both
+// defaulting to 1; the clipboard is no longer read.
 void cmd_action() {
-	StartMacroPlayback(getClipboardNumber());
+	MacroOptions opts = currentMacroOptions();
+	StartMacroPlayback(opts.times, opts.speed);
 }
 
 void cmd_action_stop() {
@@ -194,6 +216,7 @@ const std::unordered_map<std::string, CommandFn>& Dispatch() {
 } // anonymous namespace
 
 void runCommand(std::string command) {
+	command = SplitCommandOptions(command, g_cmdOptions);
 	if (listening) {
 		const auto& tbl = Dispatch();
 		auto it = tbl.find(command);

@@ -113,6 +113,9 @@
     <ClInclude Include="Macro.h">
       <Filter>头文件\Hooks</Filter>
     </ClInclude>
+    <ClInclude Include="MacroOptions.h">
+      <Filter>头文件\Hooks</Filter>
+    </ClInclude>
     <ClInclude Include="ConfigFile.h">
       <Filter>头文件\Config</Filter>
     </ClInclude>

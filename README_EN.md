@@ -51,7 +51,7 @@ These clips were recorded on the macOS version. The letter sequences come from a
     <td><b>Terminal in the current folder</b> · <code>JFOCMD</code><br>Opens Terminal at the frontmost Finder window's folder (macOS only)<br><img src="docs/gif/09-terminal.gif" alt="Open terminal here"></td>
   </tr>
   <tr>
-    <td colspan="2"><b>Record and replay a macro</b> · <code>****</code> / <code>++++</code><br>Tap left ⌘ four times to start / stop recording; put a count on the clipboard and tap right ⌘ four times to replay (clip sped up 1.5×)<br><img src="docs/gif/05-macro.gif" alt="Macro record and replay" width="60%"></td>
+    <td colspan="2"><b>Record and replay a macro</b> · <code>****</code> / <code>++++</code><br>Tap left ⌘ four times to start / stop recording; tap right ⌘ four times to replay (clip sped up 1.5×)<br><img src="docs/gif/05-macro.gif" alt="Macro record and replay" width="60%"></td>
   </tr>
 </table>
 
@@ -77,7 +77,7 @@ These clips were recorded on the macOS version. The letter sequences come from a
 | Letter-sequence hotkeys | Trigger actions with sequences like `JF…` that never occur in normal typing, with optional left/right modifier prefixes | No chords to reserve, easy to remember, no conflicts with other apps |
 | Many action types | Type text, run built-in commands, open files / folders / apps / URLs, run as administrator, toggle settings | One entry point for most repetitive tasks |
 | Trigger cleanup | Deletes the letters you typed once a hotkey fires — also with a Chinese input method active | Use hotkeys in any text field without leaving a trace |
-| Keyboard & mouse macros | Record keys, clicks, moves and drags; repeat N times from the clipboard; `P` pauses, `Q` stops | Hand mechanical repetition to the computer |
+| Keyboard & mouse macros | Record keys, clicks, moves and drags; set repeat count and speed in the config; `P` pauses, `Q` stops | Hand mechanical repetition to the computer |
 | Clipboard tools | QR code from clipboard text, reflow text copied from PDFs, Google the clipboard | Move text to your phone, paste paper excerpts cleanly |
 | System control | Toggle mute, shut down / reboot in 20 s (cancellable), close all Explorer / Finder windows | No hunting through settings |
 | Live config reload | After opening the config for editing, saving reloads it automatically | Changes take effect immediately |
@@ -91,7 +91,7 @@ These clips were recorded on the macOS version. The letter sequences come from a
 | Jumping between favourite apps, folders and sites | Bind them with `PATH:` to memorable sequences |
 | Copying paragraphs out of PDFs | Copy, trigger `CMD:COPYPDFTEXT`, paste a clean paragraph |
 | Sending text or a link to your phone | Copy, trigger `CMD:QRCODE`, scan |
-| Repetitive clicking / form filling | Record once with `CMD:RECORD`, put a count on the clipboard, replay with `CMD:ACTION` |
+| Repetitive clicking / form filling | Record once with `CMD:RECORD`, replay 10 times with `CMD:ACTION TIMES:10` |
 
 ## Comparison with Similar Tools
 
@@ -200,8 +200,8 @@ JFGH  PATH:https://github.com        // open a URL in the default browser
 | `GOOGLESEARCH` | Google the clipboard text | Same |
 | `COPYPDFTEXT` | Reflow text copied from a PDF (join broken lines, keep sentence breaks, collapse spaces) | Same |
 | `OPENCMDINCURRENTPATH` | Open a shell in the current folder | Not implemented on Windows yet; on macOS opens Terminal in the front Finder window's folder |
-| `RECORD` | Start / stop recording a macro | Same |
-| `ACTION` | Replay the macro; a number on the clipboard sets the repeat count (default 1) | Same |
+| `RECORD` | Start / stop recording a macro; takes `IGNORE:ON` (see [Macro Recording and Playback](#macro-recording-and-playback)) | Same |
+| `ACTION` | Replay the macro; takes `TIMES:<count>` and `SPEED:<multiplier>`, both default 1 | Same |
 | `ACTIONSTOP` / `ACTIONPAUSE` / `ACTIONRESUME` / `ACTIONPAUSETOGGLE` | Stop / pause / resume / toggle pause | Same |
 
 A complete example config (Windows paths) is in [`HOG.example.conf`](HOG.example.conf). The default config the macOS version writes on first launch already uses Mac paths.
@@ -211,13 +211,31 @@ A complete example config (Windows paths) is in [`HOG.example.conf`](HOG.example
 1. Bind two hotkeys:
 
    ```text
-   JFMR CMD:RECORD     // first trigger starts recording, second stops it
-   JFMP CMD:ACTION     // replay
+   JFMR CMD:RECORD
+   JFMP CMD:ACTION
    ```
+
+   The first `JFMR` starts recording and the second stops it; `JFMP` replays.
 
 2. Trigger `JFMR` and use the keyboard and mouse normally. The macOS version also records ⌘ ⌥ ⇧ modifiers, drags, scrolling and double clicks, and plays them back with the recorded timing, so the cursor follows the same path at the same speed.
 3. Trigger `JFMR` again; the letters of the stop hotkey are trimmed from the recording.
-4. To repeat, put a number such as `5` on the clipboard, then trigger `JFMP`.
+4. Trigger `JFMP` to replay.
+
+Options go after the command, separated by spaces, case-insensitive; leave them out for the defaults:
+
+| Option | After | Effect | Default |
+|---|---|---|---|
+| `IGNORE:ON` / `IGNORE:OFF` | `CMD:RECORD` | Ignore repeated points: time the cursor sits still on one point is not kept and the point is recorded once; playback skips the pauses but moves at the recorded speed | `OFF` |
+| `TIMES:<count>` | `CMD:ACTION` | Number of times to replay | `1` |
+| `SPEED:<multiplier>` | `CMD:ACTION` | Playback speed; `2` is twice as fast, `0.5` half speed (0.1–100) | `1` |
+
+```text
+JFMR CMD:RECORD IGNORE:ON
+JFMP CMD:ACTION TIMES:5 SPEED:2      // replay 5 times at double speed
+JFMO CMD:ACTION                      // replay once at recorded speed
+```
+
+The repeat count is no longer read from the clipboard. The Windows version does not keep recorded wait times (it uses short fixed waits between events), so `IGNORE` has no effect there; `SPEED` scales its playback waits.
 
 Playback runs on its own thread. During playback press the physical `P` key to pause / resume and `Q` to stop; HOG ignores its own synthesized input, so a macro cannot stop itself. Recording and playback are mutually exclusive.
 
