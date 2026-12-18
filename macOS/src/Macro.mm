@@ -21,7 +21,12 @@ namespace {
 using Clock = std::chrono::steady_clock;
 Clock::time_point g_lastRecordTime;
 
+// IGNORE:ON on the RECORD line. While the mouse moves, macOS reports it at
+// least every ~16 ms, so a longer gap between two records means the cursor
+// sat still on one point; with IGNORE:ON that wait is not kept and is cut
+// down to kStillGapMs, while the speed of the motion itself is kept.
 bool g_ignoreSamePoint = false;
+constexpr uint32_t kStillGapMs = 30;
 // Where the recorded input last put the cursor (moves and clicks).
 bool g_hasLastPoint = false;
 int g_lastX = 0, g_lastY = 0;
@@ -42,6 +47,8 @@ void pushRecord(actionRecord record) {
 	} else {
 		auto gap = std::chrono::duration_cast<std::chrono::milliseconds>(now - g_lastRecordTime).count();
 		record.delay_ms = gap < 0 ? 0 : (uint32_t)gap;
+		if (g_ignoreSamePoint && record.delay_ms > kStillGapMs)
+			record.delay_ms = kStillGapMs;
 	}
 	g_lastRecordTime = now;
 	actions.push_back(record);
@@ -94,9 +101,7 @@ void recordMove(int x, int y) {
 	record.value2 = y;
 	std::lock_guard<std::mutex> lk(actions_mutex);
 	// Sub-pixel motion and pointer jitter report the same whole-pixel point
-	// over and over; with IGNORE:ON only the first of them is kept. The
-	// skipped time is not lost: the next record's delay still counts from
-	// the last record kept.
+	// over and over; with IGNORE:ON only the first of them is kept.
 	if (g_ignoreSamePoint && !actions.empty() && g_hasLastPoint && g_lastX == x && g_lastY == y)
 		return;
 	pushRecord(record);

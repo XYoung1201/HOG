@@ -122,8 +122,8 @@ void cmd_record() {
 
 // Repeat count and speed come from the ACTION line (TIMES:, SPEED:), both
 // defaulting to 1; the clipboard is no longer read. IGNORE: on the RECORD
-// line is accepted for config compatibility with macOS: this build already
-// merges every run of mouse moves into one record.
+// line is accepted for config compatibility with macOS: this build doesn't
+// keep recorded wait times, so there is nothing for it to drop.
 void cmd_action() {
 	MacroOptions opts = currentMacroOptions();
 	StartMacroPlayback(opts.times, opts.speed);

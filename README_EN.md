@@ -225,7 +225,7 @@ Options go after the command, separated by spaces, case-insensitive; leave them 
 
 | Option | After | Effect | Default |
 |---|---|---|---|
-| `IGNORE:ON` / `IGNORE:OFF` | `CMD:RECORD` | Ignore repeated points: while the cursor stays on one point, record it once | `OFF` |
+| `IGNORE:ON` / `IGNORE:OFF` | `CMD:RECORD` | Ignore repeated points: time the cursor sits still on one point is not kept and the point is recorded once; playback skips the pauses but moves at the recorded speed | `OFF` |
 | `TIMES:<count>` | `CMD:ACTION` | Number of times to replay | `1` |
 | `SPEED:<multiplier>` | `CMD:ACTION` | Playback speed; `2` is twice as fast, `0.5` half speed (0.1–100) | `1` |
 
@@ -235,7 +235,7 @@ JFMP CMD:ACTION TIMES:5 SPEED:2      // replay 5 times at double speed
 JFMO CMD:ACTION                      // replay once at recorded speed
 ```
 
-The repeat count is no longer read from the clipboard. The Windows version already merges each run of mouse moves into one record, so `IGNORE` has no effect there; `SPEED` scales its playback waits.
+The repeat count is no longer read from the clipboard. The Windows version does not keep recorded wait times (it uses short fixed waits between events), so `IGNORE` has no effect there; `SPEED` scales its playback waits.
 
 Playback runs on its own thread. During playback press the physical `P` key to pause / resume and `Q` to stop; HOG ignores its own synthesized input, so a macro cannot stop itself. Recording and playback are mutually exclusive.
 

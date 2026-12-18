@@ -4,7 +4,7 @@
 // Options written after CMD:RECORD / CMD:ACTION in the config. Shared by the
 // Windows and macOS builds (header-only, standard library only).
 //
-//   JFMR CMD:RECORD IGNORE:ON          record: drop mouse samples at the same point
+//   JFMR CMD:RECORD IGNORE:ON          record: don't keep the time the cursor sits still
 //   JFMP CMD:ACTION SPEED:2 TIMES:5    play: twice as fast, five times
 //
 // Without options: IGNORE:OFF, SPEED:1, TIMES:1. Keys and values are

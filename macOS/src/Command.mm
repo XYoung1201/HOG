@@ -122,8 +122,8 @@ void cmd_record() {
 	}
 	action_listening = !action_listening;
 	if (action_listening) {
-		// IGNORE:ON on the RECORD line: a mouse sample at the point already
-		// recorded is dropped, so a resting cursor leaves a single record.
+		// IGNORE:ON on the RECORD line: time the cursor sits still on one
+		// point isn't kept, and repeated samples there are dropped.
 		setRecordIgnoreSamePoint(currentMacroOptions().ignoreSamePoint);
 		{
 			std::lock_guard<std::mutex> lk(actions_mutex);
